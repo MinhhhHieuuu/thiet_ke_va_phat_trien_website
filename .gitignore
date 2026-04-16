@@ -1,0 +1,13 @@
+# Không commit thư mục ảnh nặng (thêm ảnh thủ công)
+images/*
+!images/.gitkeep
+
+# File tạm của hệ điều hành
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+*.swp
