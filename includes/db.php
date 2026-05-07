@@ -1,27 +1,42 @@
 <?php
-// ============================================
-// Database Connection File
-// Edit the credentials below to match yours
-// ============================================
+$host   = "localhost";
+$user   = "root";
+$pass   = "";
+$dbname = "profactory";
 
-define('DB_HOST',   'localhost');
-define('DB_USER',   'root');       // your MySQL username
-define('DB_PASS',   '');           // your MySQL password (blank for XAMPP default)
-define('DB_NAME',   'profactory');
-define('DB_CHARSET','utf8mb4');
+// Tắt exception tự động để bắt lỗi bằng connect_error
+mysqli_report(MYSQLI_REPORT_OFF);
 
-// Create connection using MySQLi
-$conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
+$conn = new mysqli($host, $user, $pass, $dbname);
 
-// Set character encoding
-$conn->set_charset(DB_CHARSET);
-
-// Check if connection failed
 if ($conn->connect_error) {
-    die('<div style="padding:20px;background:#f44336;color:#fff;font-family:sans-serif;">
-        <strong>Database Error:</strong> Cannot connect to database.<br>
-        Make sure MySQL is running and the credentials in includes/db.php are correct.<br>
-        Error: ' . $conn->connect_error . '
-    </div>');
+    $errCode = $conn->connect_errno;
+    // 2002 = MySQL chưa chạy, 1049 = database chưa tạo
+    if ($errCode == 2002 || $errCode == 2003) {
+        die("
+        <div style='font-family:Arial;max-width:600px;margin:60px auto;padding:24px;
+                    border:2px solid #dc3545;border-radius:8px;background:#fff8f8;'>
+            <h2 style='color:#dc3545;'>⚠️ MySQL chưa chạy!</h2>
+            <p>Hãy mở <strong>XAMPP Control Panel</strong> và bấm <strong>Start</strong> ở dòng <strong>MySQL</strong>.</p>
+            <p style='margin-top:12px;color:#888;font-size:0.9rem;'>Chi tiết lỗi: " . htmlspecialchars($conn->connect_error) . "</p>
+        </div>");
+    } elseif ($errCode == 1049) {
+        die("
+        <div style='font-family:Arial;max-width:600px;margin:60px auto;padding:24px;
+                    border:2px solid #ffc107;border-radius:8px;background:#fffdf0;'>
+            <h2 style='color:#856404;'>⚠️ Database chưa tạo!</h2>
+            <p>Hãy mở <strong>phpMyAdmin</strong> và chạy file <strong>database.sql</strong> để tạo database.</p>
+            <p style='margin-top:12px;color:#888;font-size:0.9rem;'>Chi tiết lỗi: " . htmlspecialchars($conn->connect_error) . "</p>
+        </div>");
+    } else {
+        die("
+        <div style='font-family:Arial;max-width:600px;margin:60px auto;padding:24px;
+                    border:2px solid #dc3545;border-radius:8px;background:#fff8f8;'>
+            <h2 style='color:#dc3545;'>❌ Kết nối database thất bại</h2>
+            <p>" . htmlspecialchars($conn->connect_error) . "</p>
+        </div>");
+    }
 }
+
+$conn->set_charset("utf8mb4");
 ?>

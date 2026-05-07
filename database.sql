@@ -1,107 +1,84 @@
--- ============================================
--- ProFactory - Business Website Database
--- Run this file in phpMyAdmin or MySQL CLI
--- ============================================
+-- ============================================================
+--  ProFactory – Database Setup
+--  Chạy file này trong phpMyAdmin hoặc MySQL CLI
+-- ============================================================
 
-CREATE DATABASE IF NOT EXISTS profactory CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS profactory
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
 USE profactory;
 
--- ============================================
--- PRODUCTS TABLE
--- ============================================
+
 CREATE TABLE IF NOT EXISTS products (
     id          INT AUTO_INCREMENT PRIMARY KEY,
-    name        VARCHAR(255) NOT NULL,
-    image       VARCHAR(255) DEFAULT 'placeholder.jpg',
-    price       DECIMAL(10,2) NOT NULL,
+    name        VARCHAR(255)   NOT NULL,
+    category    VARCHAR(100)   DEFAULT '',
     description TEXT,
-    category    VARCHAR(100),
-    stock       INT DEFAULT 0,
-    created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+    price       DECIMAL(15,0)  DEFAULT 0,
+    stock       INT            DEFAULT 0,
+    image       VARCHAR(255)   DEFAULT '',
+    created_at  TIMESTAMP      DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- ============================================
--- SERVICES TABLE
--- ============================================
 CREATE TABLE IF NOT EXISTS services (
     id          INT AUTO_INCREMENT PRIMARY KEY,
-    name        VARCHAR(255) NOT NULL,
+    name        VARCHAR(255)   NOT NULL,
     description TEXT,
-    price       DECIMAL(10,2),
-    image       VARCHAR(255) DEFAULT 'placeholder.jpg',
-    created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+    price       DECIMAL(15,0)  DEFAULT 0,
+    created_at  TIMESTAMP      DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- ============================================
--- ORDERS TABLE
--- ============================================
 CREATE TABLE IF NOT EXISTS orders (
     id               INT AUTO_INCREMENT PRIMARY KEY,
-    customer_name    VARCHAR(255) NOT NULL,
-    customer_email   VARCHAR(255) NOT NULL,
-    customer_phone   VARCHAR(20),
-    customer_address TEXT,
-    total_amount     DECIMAL(10,2) NOT NULL,
-    status           ENUM('pending','processing','completed','cancelled') DEFAULT 'pending',
-    created_at       TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+    order_type       ENUM('product','service') NOT NULL,
+    item_id          INT            DEFAULT 0,
+    item_name        VARCHAR(255)   DEFAULT '',
+    quantity         INT            DEFAULT 1,
+    price            DECIMAL(15,0)  DEFAULT 0,
+    payment_method   ENUM('cod','bank') DEFAULT 'cod',
+    customer_name    VARCHAR(255)   NOT NULL,
+    customer_phone   VARCHAR(20)    DEFAULT '',
+    customer_email   VARCHAR(255)   DEFAULT '',
+    delivery_address TEXT,
+    note             TEXT,
+    status           VARCHAR(50)    DEFAULT 'pending',
+    created_at       TIMESTAMP      DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- ============================================
--- ORDER ITEMS TABLE (links orders to products)
--- ============================================
-CREATE TABLE IF NOT EXISTS order_items (
-    id         INT AUTO_INCREMENT PRIMARY KEY,
-    order_id   INT NOT NULL,
-    product_id INT NOT NULL,
-    quantity   INT NOT NULL DEFAULT 1,
-    price      DECIMAL(10,2) NOT NULL,
-    FOREIGN KEY (order_id)   REFERENCES orders(id)   ON DELETE CASCADE,
-    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
-);
 
--- ============================================
--- REGISTRATIONS TABLE (service sign-ups)
--- ============================================
+CREATE TABLE IF NOT EXISTS reviews (
+    id             INT AUTO_INCREMENT PRIMARY KEY,
+    service_id     INT            DEFAULT NULL,
+    reviewer_name  VARCHAR(255)   NOT NULL,
+    rating         TINYINT        DEFAULT 5,
+    comment        TEXT,
+    created_at     TIMESTAMP      DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_review_service FOREIGN KEY (service_id)
+        REFERENCES services(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
 CREATE TABLE IF NOT EXISTS registrations (
     id         INT AUTO_INCREMENT PRIMARY KEY,
-    name       VARCHAR(255) NOT NULL,
-    phone      VARCHAR(20)  NOT NULL,
-    email      VARCHAR(255) NOT NULL,
-    service_id INT,
-    message    TEXT,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE SET NULL
-);
+    name       VARCHAR(255)  DEFAULT '',
+    email      VARCHAR(255)  DEFAULT '',
+    phone      VARCHAR(20)   DEFAULT '',
+    goal       TEXT,
+    created_at TIMESTAMP     DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- ============================================
--- CONTACTS TABLE (contact form messages)
--- ============================================
-CREATE TABLE IF NOT EXISTS contacts (
-    id         INT AUTO_INCREMENT PRIMARY KEY,
-    name       VARCHAR(255) NOT NULL,
-    email      VARCHAR(255) NOT NULL,
-    message    TEXT         NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
 
--- ============================================
--- SAMPLE DATA — Products
--- ============================================
-INSERT INTO products (name, image, price, description, category, stock) VALUES
-('Ống thép công nghiệp',     'product1.jpg', 250000,   'Ống thép công nghiệp chất lượng cao, đường kính 50mm, dài 6m. Phù hợp xây dựng và sản xuất.', 'Vật liệu',    100),
-('Tấm nhôm 2mm',             'product2.jpg', 180000,   'Tấm nhôm cao cấp dày 2mm, kích thước 1m x 2m. Nhẹ và chống ăn mòn tốt.',                   'Vật liệu',    150),
-('Động cơ điện 5HP',         'product3.jpg', 3500000,  'Động cơ điện công nghiệp 5HP, 3 pha 380V. Tiết kiệm điện và bền bỉ.',                        'Máy móc',     20),
-('Hệ thống băng tải',        'product4.jpg', 15000000, 'Hệ thống băng tải hoàn chỉnh dài 10m, rộng 50cm. Phù hợp dây chuyền sản xuất.',               'Thiết bị',    5),
-('Mũ bảo hộ lao động',       'product5.jpg', 85000,    'Mũ bảo hộ công nghiệp đạt chuẩn TCVN. Thoải mái và bảo vệ tốt.',                            'Bảo hộ',      200),
-('Găng tay bảo hộ (đôi)',    'product6.jpg', 45000,    'Găng tay bảo hộ chắc chắn, chống nhiệt và chống cắt. Size L.',                               'Bảo hộ',      500),
-('Máy hàn điện tử',          'product7.jpg', 2800000,  'Máy hàn điện tử chuyên nghiệp 200A, phù hợp hàn MIG/TIG. Dễ sử dụng.',                       'Máy móc',     30),
-('Bơm nước công nghiệp',     'product8.jpg', 1200000,  'Bơm nước công nghiệp 1HP, lưu lượng 100 lít/phút. Chống ăn mòn.',                            'Thiết bị',    45);
+INSERT INTO products (name, category, description, price, stock, image) VALUES
+('Máy Tiện CNC T6',    'Máy Công Cụ',  'Máy tiện CNC chính xác cao, phù hợp gia công kim loại, đường kính tiện tối đa 300mm, độ chính xác ±0.01mm.', 85000000, 5,  ''),
+('Máy Phay CNC 3 Trục','Máy Công Cụ',  'Máy phay 3 trục điều khiển số, hành trình XYZ: 600×400×500mm, tốc độ trục chính 8000 rpm.', 120000000, 3,  ''),
+('Máy Hàn MIG 350A',   'Máy Hàn',      'Máy hàn MIG/MAG công suất 350A, tự động điều chỉnh điện áp, phù hợp hàn thép carbon và inox.', 15500000, 12, ''),
+('Máy Khoan Từ BM-32', 'Máy Khoan',    'Máy khoan từ di động, lực hút 15000N, khoan lỗ đến Ø32mm, chiều sâu 50mm.', 8900000, 8,  ''),
+('Thép Tấm SS400 5mm', 'Vật Liệu',     'Thép tấm kết cấu SS400 dày 5mm, kích thước 1500×3000mm, đạt chuẩn JIS G3101.', 1200000, 50, ''),
+('Nhôm Hợp Kim 6061',  'Vật Liệu',     'Nhôm hợp kim 6061-T6, thanh vuông 50×50mm, dài 3000mm, dễ gia công và hàn.', 950000, 30, '');
 
--- ============================================
--- SAMPLE DATA — Services
--- ============================================
-INSERT INTO services (name, description, price, image) VALUES
-('Bảo trì thiết bị',          'Dịch vụ bảo trì chuyên nghiệp cho thiết bị công nghiệp. Bao gồm kiểm tra, làm sạch, bôi trơn và sửa chữa nhỏ. Có gói bảo trì định kỳ.',                              500000,  'service1.jpg'),
-('Gia công kim loại theo yêu cầu', 'Gia công các bộ phận và kết cấu kim loại theo thông số kỹ thuật của khách hàng. Làm việc với thép, nhôm và inox.',                                            2000000, 'service2.jpg'),
-('Lắp đặt dây chuyền sản xuất', 'Lắp đặt và thiết lập dây chuyền sản xuất hoàn chỉnh. Từ lên kế hoạch đến vận hành thử, chúng tôi xử lý toàn bộ.',                                             10000000,'service3.jpg'),
-('Tư vấn kỹ thuật',           'Dịch vụ tư vấn chuyên sâu về quy trình sản xuất, lựa chọn thiết bị và tối ưu hóa nhà máy. Đội ngũ kỹ sư giàu kinh nghiệm.',                                      1500000, 'service4.jpg');
+INSERT INTO services (name, description, price) VALUES
+('Gia Công Tiện CNC',     'Gia công chi tiết tiện tròn xoay trên máy CNC chính xác cao. Dung sai ±0.01mm. Vật liệu: thép, nhôm, đồng, inox.', 500000),
+('Gia Công Phay CNC',     'Phay mặt phẳng, rãnh, bánh răng trên máy 3 trục. Phù hợp chi tiết phức tạp, nhỏ đến lớn.', 700000),
+('Hàn Kết Cấu Thép',      'Hàn MIG/TIG/hồ quang cho kết cấu thép dân dụng và công nghiệp. Thợ có chứng chỉ hàn 3G/4G.', 300000),
+('Kiểm Tra Không Phá Hủy','Kiểm tra siêu âm (UT), chụp X-quang (RT), kiểm tra từ tính (MT) cho mối hàn và chi tiết áp lực.', 1500000);

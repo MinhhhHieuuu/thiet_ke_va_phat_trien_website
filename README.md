@@ -1,181 +1,115 @@
-# ProFactory — Website Doanh Nghiệp Sản Xuất
+# ProFactory – Website Bán Thiết Bị & Dịch Vụ Công Nghiệp
 
-Dự án website giới thiệu doanh nghiệp sản xuất công nghiệp, được xây dựng bằng PHP + MySQL + HTML/CSS/JavaScript thuần.
-
----
-
-## Yêu Cầu Hệ Thống
-
-- **XAMPP** (hoặc WAMP/Laragon) — bao gồm Apache + PHP + MySQL
-- PHP >= 7.4
-- MySQL >= 5.7
-- Trình duyệt Chrome / Firefox / Edge
+Đồ án môn học – Nhóm 2  
+Công nghệ: **PHP + MySQL + HTML/CSS/JavaScript** (chạy trên XAMPP, không dùng framework)
 
 ---
 
-## Cài Đặt & Chạy Dự Án
-
-### Bước 1 — Đặt thư mục vào htdocs
-
-Copy toàn bộ thư mục `Nhóm 2 Website` vào trong `htdocs` của XAMPP:
-
-```
-C:\xampp\htdocs\Nhóm 2 Website\
-```
-
-### Bước 2 — Khởi động XAMPP
-
-Mở **XAMPP Control Panel**, bật:
-- ✅ **Apache**
-- ✅ **MySQL**
-
-### Bước 3 — Tạo Database
-
-1. Mở trình duyệt, vào `http://localhost/phpmyadmin`
-2. Nhấn **"New"** (hoặc **"Mới"**) để tạo database mới
-3. Đặt tên: `profactory` → nhấn **Create**
-4. Chọn tab **SQL**, copy toàn bộ nội dung file `database.sql` dán vào và nhấn **Go**
-
-> Hoặc: Chọn tab **Import** → chọn file `database.sql` → nhấn **Go**
-
-Sau bước này sẽ có đầy đủ bảng + dữ liệu mẫu.
-
-### Bước 4 — Kiểm tra cấu hình Database
-
-Mở file `includes/db.php`, kiểm tra các thông số:
-
-```php
-define('DB_HOST', 'localhost');
-define('DB_USER', 'root');   // username MySQL (mặc định XAMPP là root)
-define('DB_PASS', '');       // password (mặc định XAMPP để trống)
-define('DB_NAME', 'profactory');
-```
-
-Nếu bạn đặt password cho MySQL thì sửa `DB_PASS` cho đúng.
-
-### Bước 5 — Mở website
-
-Vào trình duyệt, truy cập:
-
-```
-http://localhost/Nhóm 2 Website/
-```
-
-> **Lưu ý:** Nếu tên thư mục có dấu cách, thay bằng `%20`:
-> `http://localhost/Nh%C3%B3m%202%20Website/`
->
-> Hoặc đổi tên thư mục thành không dấu, ví dụ `nhom2` cho dễ:
-> `http://localhost/nhom2/`
-
----
-
-## Cấu Trúc Thư Mục
+## Cấu trúc thư mục
 
 ```
 Nhóm 2 Website/
-├── index.php               ← Trang chủ
-├── database.sql            ← File tạo database và dữ liệu mẫu
-├── README.md               ← File này
-│
-├── css/
-│   └── style.css           ← Toàn bộ CSS (responsive)
-│
-├── js/
-│   ├── cart.js             ← Logic giỏ hàng (lưu localStorage)
-│   └── main.js             ← Validation form, lọc sản phẩm
+├── index.php              ← Trang chủ
+├── style.css              ← Toàn bộ CSS (compact, 1 dòng/rule)
+├── main.js                ← JS dùng chung: modal, toast, lọc sản phẩm
+├── database.sql           ← Script tạo bảng + dữ liệu mẫu
+├── images/                ← Ảnh sản phẩm (upload qua admin)
 │
 ├── includes/
-│   ├── db.php              ← Kết nối MySQL
-│   ├── header.php          ← Header/navbar dùng chung
-│   └── footer.php          ← Footer dùng chung
+│   ├── db.php             ← Kết nối MySQL, xử lý lỗi tiếng Việt
+│   ├── header.php         ← <head> + navbar (include vào mọi trang)
+│   └── footer.php         ← Footer + modal đặt hàng popup (include vào mọi trang)
 │
-├── pages/
-│   ├── products.php        ← Danh sách sản phẩm (lọc, tìm kiếm)
-│   ├── product-detail.php  ← Chi tiết sản phẩm
-│   ├── services.php        ← Danh sách dịch vụ
-│   ├── registration.php    ← Đăng ký dịch vụ
-│   ├── cart.php            ← Giỏ hàng
-│   ├── checkout.php        ← Thanh toán
-│   └── contact.php         ← Liên hệ
-│
-└── images/                 ← Đặt ảnh sản phẩm vào đây
+└── pages/
+    ├── products.php       ← Danh sách sản phẩm + lọc client-side
+    ├── services.php       ← Danh sách dịch vụ + form đánh giá
+    ├── order.php          ← Trang đặt hàng 3 bước
+    ├── order.js           ← JS riêng cho trang order (tách ra để gọn)
+    ├── admin.php          ← Quản lý sản phẩm + upload ảnh
+    └── registration.php   ← Redirect về order.php (giữ backward compat)
 ```
 
 ---
 
-## Thêm Ảnh Sản Phẩm
+## Luồng hoạt động từng file
 
-Đặt ảnh vào thư mục `images/`. Tên ảnh phải khớp với cột `image` trong bảng `products` và `services`.
+### `includes/db.php`
+Được `require_once` đầu tiên ở mọi trang. Kết nối MySQL với `127.0.0.1` (không dùng `localhost` vì trên Windows PHP sẽ thử kết nối qua named pipe, gây timeout). Tắt `MYSQLI_REPORT_OFF` để tự bắt lỗi và hiện thông báo tiếng Việt phân theo mã lỗi: 2002/2003 = MySQL chưa chạy, 1049 = DB chưa tạo.
 
-Ảnh mẫu tương ứng dữ liệu có sẵn:
+### `includes/header.php`
+Tính biến `$base` để xác định đường dẫn tương đối về root:
+```php
+$base = (strpos($_SERVER['PHP_SELF'], '/pages/') !== false) ? '../' : './';
+```
+Dùng `$base` cho CSS link và các href trong navbar — đảm bảo đúng dù trang gọi từ `root/` hay `pages/`.
 
-| File ảnh        | Sản phẩm / Dịch vụ              |
-|-----------------|----------------------------------|
-| `product1.jpg`  | Ống thép công nghiệp             |
-| `product2.jpg`  | Tấm nhôm 2mm                    |
-| `product3.jpg`  | Động cơ điện 5HP                |
-| `product4.jpg`  | Hệ thống băng tải               |
-| `product5.jpg`  | Mũ bảo hộ lao động              |
-| `product6.jpg`  | Găng tay bảo hộ                 |
-| `product7.jpg`  | Máy hàn điện tử                 |
-| `product8.jpg`  | Bơm nước công nghiệp            |
-| `service1.jpg`  | Bảo trì thiết bị                |
-| `service2.jpg`  | Gia công kim loại               |
-| `service3.jpg`  | Lắp đặt dây chuyền              |
-| `service4.jpg`  | Tư vấn kỹ thuật                 |
+### `includes/footer.php`
+Chứa: phần `<footer>` HTML, toàn bộ modal đặt hàng popup, toast thông báo, và thẻ `<script>` load `main.js`. Được include vào mọi trang nên modal có mặt ở khắp nơi mà không cần copy HTML.
 
-> Nếu không có ảnh, website vẫn chạy bình thường — sản phẩm sẽ hiển thị icon mặc định.
+### `index.php`
+Chạy theo thứ tự:
+1. Xử lý POST đánh giá (nếu có) — phải làm **trước** `require_once header.php` để không bị "headers already sent"
+2. Include header, query 4 sản phẩm + 4 dịch vụ + 6 review mới nhất
+3. Render Hero → Stats → Sản phẩm nổi bật → Dịch vụ → Đánh giá + Form review → CTA
+4. Include footer
 
----
+### `pages/products.php`
+Dùng Prepared Statement (chống SQL Injection cho tham số filter). JS hàm `filterProducts()` lọc ngay trong DOM theo `data-name` và `data-category` — không reload trang. Khi xóa filter thì GET lại từ server.
 
-## Tính Năng Website
+### `pages/services.php`
+Xử lý POST review **trước** include header (cùng pattern với index.php). Hiển thị dịch vụ từ DB + danh sách review (LEFT JOIN với services) + form gửi review.
 
-| Trang               | Tính năng                                              |
-|---------------------|--------------------------------------------------------|
-| **Trang chủ**       | Hero banner, thống kê, sản phẩm nổi bật, dịch vụ      |
-| **Sản phẩm**        | Lấy từ DB, lọc theo danh mục, tìm kiếm theo tên       |
-| **Chi tiết SP**     | Thông tin đầy đủ, chọn số lượng, thêm vào giỏ         |
-| **Dịch vụ**         | Lấy từ DB, nút đăng ký dịch vụ                        |
-| **Đăng ký DV**      | Form validation, lưu vào bảng `registrations`          |
-| **Giỏ hàng**        | Thêm/xóa/sửa số lượng, tính tổng tiền (localStorage)  |
-| **Thanh toán**      | Form giao hàng, lưu đơn vào bảng `orders` + `order_items` |
-| **Liên hệ**         | Form liên hệ, lưu vào bảng `contacts`                 |
+### `pages/order.php` + `pages/order.js`
+Form 3 bước, toàn bộ hiển thị/ẩn do JS (trong `order.js`) điều khiển:
+- **Bước 1:** Chọn loại (sản phẩm/dịch vụ) → `selectType()` ẩn/hiện dropdown tương ứng
+- **Bước 2:** Chọn tên → `onItemChange()` đọc `data-price` từ `<option>`, điền hidden fields, tính tổng
+- **Bước 3:** Chọn thanh toán → `selectPayment()` toggle class `.selected` và hiện/ẩn thông tin ngân hàng
 
----
+Khi submit: PHP INSERT vào bảng `orders`. Nếu có `redirect_back=1` (POST từ modal) → redirect về trang cũ kèm `?order_ok=1` → `main.js` đọc param và hiện toast.
 
-## Database
+### `pages/admin.php`
+Quản lý sản phẩm: thêm, đổi ảnh, xóa. Upload ảnh dùng `$_FILES` + `move_uploaded_file()` vào thư mục `images/`. Xóa sản phẩm đồng thời `unlink()` file ảnh trên disk. Không dùng `includes/header.php` vì admin có layout riêng.
 
-Gồm 6 bảng:
-
-| Bảng           | Mô tả                                      |
-|----------------|--------------------------------------------|
-| `products`     | Sản phẩm (tên, giá, ảnh, mô tả, tồn kho)  |
-| `services`     | Dịch vụ (tên, mô tả, giá)                 |
-| `orders`       | Đơn hàng (thông tin khách, tổng tiền)      |
-| `order_items`  | Chi tiết từng sản phẩm trong đơn           |
-| `registrations`| Đăng ký dịch vụ                            |
-| `contacts`     | Tin nhắn liên hệ                           |
+### `main.js`
+- `openOrderModal()` / `closeOrderModal()` — mở/đóng modal, populate hidden fields
+- `updateModalTotal()` — tính giá × số lượng realtime
+- `selectModalPayment()` — toggle payment option, toggle bank info
+- `showToast()` — hiện thanh thông báo góc phải
+- DOMContentLoaded: đọc URL params `?order_ok=1` → hiện toast → xóa params khỏi URL bằng `history.replaceState`
+- `filterProducts()` — lọc card sản phẩm theo tên/danh mục
 
 ---
 
-## Lỗi Thường Gặp
+## Cơ sở dữ liệu – `profactory`
 
-**Lỗi "Cannot connect to database"**
-→ Kiểm tra MySQL đã bật trong XAMPP chưa, và thông số trong `includes/db.php` có đúng không.
-
-**Trang trắng hoặc lỗi 500**
-→ Bật hiển thị lỗi PHP: mở `php.ini` trong XAMPP, tìm `display_errors = Off` → đổi thành `On`.
-
-**Không vào được trang vì URL có dấu tiếng Việt**
-→ Đổi tên thư mục dự án thành `nhom2` (không dấu, không cách) cho dễ.
-
-**Giỏ hàng không lưu**
-→ Trình duyệt cần bật JavaScript và localStorage (mặc định đã bật).
+| Bảng | Các cột quan trọng |
+|------|-------------------|
+| `products` | id, name, category, description, price, stock, image |
+| `services` | id, name, description, price |
+| `orders` | order_type, item_id, item_name, quantity, price, payment_method, customer_name, customer_phone, customer_email, delivery_address, note, status |
+| `reviews` | service_id, reviewer_name, rating (1–5), comment, created_at |
+| `registrations` | name, email, phone, goal (bảng cũ, giữ lại) |
 
 ---
 
-## Thông Tin Nhóm
+## Cách chạy
 
-- **Dự án:** Website doanh nghiệp sản xuất công nghiệp
-- **Nhóm:** Nhóm 2
-- **Công nghệ:** PHP · MySQL · HTML · CSS · JavaScript
+1. Copy thư mục vào `C:\xampp\htdocs\`
+2. Mở **XAMPP Control Panel** → Start **Apache** + **MySQL**
+3. Vào `http://localhost/phpmyadmin` → chọn tab **Import** → chọn file `database.sql` → **Go**
+4. Truy cập `http://localhost/Nhóm%202%20Website/`
+
+---
+
+## Bảo mật cơ bản đã áp dụng
+
+| Kỹ thuật | Nơi dùng | Mục đích |
+|---------|---------|---------|
+| `real_escape_string()` | Mọi `$_POST` trước INSERT | Ngăn SQL Injection |
+| `htmlspecialchars()` | Khi in dữ liệu DB ra HTML | Ngăn XSS |
+| `(int)` casting | id, quantity, rating | Ép kiểu số, loại ký tự lạ |
+| `trim()` | Tên, SĐT, địa chỉ | Bỏ khoảng trắng thừa |
+| `max(1, qty)` | Số lượng đặt hàng | Tránh số lượng âm hoặc bằng 0 |
+| `basename()` | Tên file upload | Ngăn path traversal (`../../etc/passwd`) |
+| Whitelist extension | Upload ảnh | Chỉ cho phép jpg/png/gif/webp |
+| `if ($pResult)` | Trước `fetch_all()` | Tránh crash khi bảng DB chưa tạo |

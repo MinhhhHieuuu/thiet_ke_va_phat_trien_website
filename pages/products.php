@@ -3,7 +3,7 @@ $pageTitle = 'Sản Phẩm';
 require_once '../includes/db.php';
 require_once '../includes/header.php';
 
-// --- Handle category filter (safe: whitelist from DB) ---
+
 $category = isset($_GET['category']) ? trim($_GET['category']) : '';
 $search   = isset($_GET['search'])   ? trim($_GET['search'])   : '';
 
@@ -38,19 +38,18 @@ $stmt->execute();
 $products = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 ?>
 
-<!-- PAGE BANNER -->
+
 <div class="page-banner">
-    <h1>🛒 Sản Phẩm</h1>
+    <h1> Sản Phẩm</h1>
     <p>Thiết bị và vật liệu công nghiệp chất lượng cao</p>
 </div>
 
 <section class="section">
     <div class="container">
 
-        <!-- BREADCRUMB -->
         <div class="breadcrumb">
             <a href="../index.php">Trang Chủ</a>
-            <span>›</span> Sản Phẩm
+            <span></span> Sản Phẩm
         </div>
 
         <!-- FILTER BAR -->
@@ -80,7 +79,7 @@ $products = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
         <!-- PRODUCT GRID -->
         <?php if (empty($products)): ?>
             <div class="text-center" style="padding:60px 0;color:#888;">
-                <div style="font-size:3rem;margin-bottom:12px;">🔍</div>
+           
                 <h3>Không tìm thấy sản phẩm nào.</h3>
                 <a href="products.php" class="btn btn-secondary mt-16">Xem Tất Cả</a>
             </div>
@@ -90,12 +89,6 @@ $products = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
             <div class="product-card"
                  data-name="<?php echo htmlspecialchars(strtolower($p['name'])); ?>"
                  data-category="<?php echo htmlspecialchars(strtolower($p['category'])); ?>">
-
-                <div class="product-img">
-                    <img src="../images/<?php echo htmlspecialchars($p['image']); ?>"
-                         alt="<?php echo htmlspecialchars($p['name']); ?>"
-                         onerror="this.parentElement.innerHTML='📦'">
-                </div>
 
                 <div class="product-info">
                     <div class="product-category"><?php echo htmlspecialchars($p['category']); ?></div>
@@ -114,17 +107,11 @@ $products = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
                     <?php endif; ?>
 
                     <div class="product-actions" style="margin-top:12px;">
-                        <a href="product-detail.php?id=<?php echo $p['id']; ?>"
-                           class="btn btn-secondary btn-sm">Chi Tiết</a>
                         <?php if ($p['stock'] > 0): ?>
                         <button class="btn btn-primary btn-sm"
-                            onclick="addToCart(
-                                <?php echo $p['id']; ?>,
-                                '<?php echo addslashes(htmlspecialchars($p['name'])); ?>',
-                                <?php echo $p['price']; ?>,
-                                '<?php echo addslashes(htmlspecialchars($p['image'])); ?>',
-                                1
-                            )">🛒 Mua</button>
+                            onclick="openOrderModal('product', <?php echo $p['id']; ?>, '<?php echo addslashes(htmlspecialchars($p['name'])); ?>', <?php echo $p['price']; ?>)">
+                             Mua
+                        </button>
                         <?php else: ?>
                         <button class="btn btn-sm" disabled style="background:#ccc;cursor:not-allowed;">Hết hàng</button>
                         <?php endif; ?>
